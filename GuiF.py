@@ -1,249 +1,305 @@
-# ==========================================
-# Streamlit GUI for Flexural Capacity Prediction
-# Using Best ML Model
-# Developed by Dr. Ahmed Aandor
-# ==========================================
+"""
+Flexural Capacity Prediction for FRCM-Strengthened Members
+Developed by Dr. Ahmed Mandor
 
-import streamlit as st
-import numpy as np
-import pandas as pd
-import joblib
+The sliders are built automatically from model_meta.json, which is
+created by export_for_gui.py (end of the training script). The GUI
+therefore always matches the features of the trained model.
+"""
+
+import json
 import os
 
+import joblib
+import numpy as np
+import pandas as pd
+import streamlit as st
 
-# ===== Paths (same folder as GUI) =====
+# ------------------------------------------------------------
+# Optional: friendlier slider labels.
+# Key = column name in your Excel file, value = label to display.
+# Example: {"b": "Member width (b) [mm]"}
+# ------------------------------------------------------------
+LABEL_OVERRIDES = {}
+
+# ------------------------------------------------------------
+# Coded (categorical) inputs: show a drop-down with names instead
+# of a slider. Key = column name in your Excel file,
+# value = {code: "text shown to the user"}.
+# Fill in the meaning of YOUR codes, for example:
+#   "Anch": {1: "No anchorage", 2: "With anchorage"},
+#   "FT":   {1: "Carbon", 2: "Glass", 3: "PBO"},
+# Columns not listed here stay as sliders.
+# ------------------------------------------------------------
+CATEGORY_LABELS = {}
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(BASE_DIR, "xgboost_model.pkl")
-SCALER_PATH = os.path.join(BASE_DIR, "xgboost_scaler.pkl")
-IMAGE_PATH = os.path.join(BASE_DIR, "Image1.png")  # uploaded image
+MODEL_FILE = os.path.join(BASE_DIR, "frcm_model.pkl")
+META_FILE = os.path.join(BASE_DIR, "model_meta.json")
+IMAGE_FILE = os.path.join(BASE_DIR, "Image1.png")
 
-# ===== Load Model and Scaler =====
-model = joblib.load(MODEL_PATH)
-scaler = joblib.load(SCALER_PATH)
-
-# ===== Page Setup =====
-#st.set_page_config(page_title="Flexural Capacity Prediction for FRCM-Strengthened Members", layout="wide")
-#st.markdown("<h1 style='font-size: 36px;'>Flexural Capacity Prediction for FRCM-Strengthened Members</h1>", unsafe_allow_html=True)
 st.set_page_config(
-    page_title="Flexural Capacity Prediction for FRCM-Strengthened Members", layout="wide"
+    page_title="FRCM Flexural Capacity Prediction",
+    page_icon="🏗️",
+    layout="wide"
 )
 
-st.markdown("""
-    <h1 style='
-        font-size: 40px;
-        color: #8B0000;
-        font-weight: bold;
-        text-align: center;
-        margin-bottom: 10px;
-    '>
-        Flexural Capacity Prediction for FRCM-Strengthened Members
-    </h1>
-""", unsafe_allow_html=True)
-
-st.markdown("<p style='font-size: 30px;'>This application predicts the <strong>flexural capacity (M)</strong> of reinforced concrete rectangular beams and slabs strengthened with FRCM composites using a trained XGBoost ML model.</p>", unsafe_allow_html=True)
-
-
-
-# ===== Layout: Sliders + Image =====
-col1, col2= st.columns([1, 2])
-
-with col1:
-    #st.header("Input Beam/Material Properties")
-    st.markdown("<h2 style='font-size: 34px;'>🔧 Input Beam/Material Properties</h2>", unsafe_allow_html=True)
-
-
-    st.markdown("<p style='font-size:28px; font-weight:bold;margin-bottom:0px;'>Member width (b) [mm]</p>", unsafe_allow_html=True)
-    b = st.slider("",
-                    min_value=120, max_value=1000, value=300, step=10)
-
-    st.markdown("<p style='font-size:28px; font-weight:bold;margin-bottom:0px;'>Effective depth (h) [mm]</p>", unsafe_allow_html=True)
-    h = st.slider("",
-                    min_value=90, max_value=500, value=500, step=10)
-    
-    st.markdown("<p style='font-size:28px; font-weight:bold;margin-bottom:0px;'>Bending length (L) [mm]</p>", unsafe_allow_html=True)
-    L = st.slider("",
-                    min_value=508.0, max_value=1500.0, value=1000.0, step=10.0)
-    
-    st.markdown("<p style='font-size:28px; font-weight:bold;margin-bottom:0px;'>Concrete compressive strength (fc) [MPa]</p>", unsafe_allow_html=True)
-    fc = st.slider("",
-                     min_value=15.1, max_value=67.5, value=30.0, step=0.1)
-    
-
-    st.markdown("<p style='font-size:28px; font-weight:bold;margin-bottom:0px;'>Steel yield strength (fs) [MPa]</p>", unsafe_allow_html=True)
-    fs = st.slider("",
-                     min_value=200.0, max_value=700.0, value=400.0, step=1.0)
-    
-    st.markdown("<p style='font-size:28px; font-weight:bold;margin-bottom:0px;'>Steel reinforcement area (Ast) [mm²]</p>", unsafe_allow_html=True)
-    Ast = st.slider("",
-                      min_value=70, max_value=810, value=150, step=10)
-    
-    st.markdown("<p style='font-size:28px; font-weight:bold;margin-bottom:0px;'>Compressive steel reinforcement area (Asc) [mm²]</p>", unsafe_allow_html=True)
-    Asc = st.slider("",
-                      min_value=0, max_value=610, value=0, step=10)
-
-    st.markdown("<p style='font-size:28px; font-weight:bold;margin-bottom:0px;'>FRCM reinforcement area (Af) [mm²]</p>", unsafe_allow_html=True)
-    Af = st.slider("",
-                     min_value=10.0, max_value=2000.0, value=100.0, step=5.0)
-
-    st.markdown("<p style='font-size:28px; font-weight:bold;margin-bottom:0px;'>Elastic modulus of fibers (Ef) [GPa]</p>", unsafe_allow_html=True)
-    Ef = st.slider("",
-                     min_value=10, max_value=270, value=50, step=10)
-    
-
-with col2:
-    #st.markdown("**👨‍🔬 Developed by Dr. Ahmed Mandor**")
-    st.markdown("""
-        <div style='text-align: right; margin-bottom: -10px;'>
-            <p style='color: #2E8B57; font-size: 35px; font-weight: bold;'>👨‍🔬 Developed by Dr. Ahmed Mandor</p>
-        </div>
-    """, unsafe_allow_html=True)
-
-
-    st.image(IMAGE_PATH, caption="FRCM-Strengthened Reinforced Concrete Section", use_container_width=True)
-
-
-    # ===== Prepare Summary Table =====
-    st.markdown("<h3 style='font-size: 30px;'>📋 Input Summary</h3>", unsafe_allow_html=True)
-
-    input_dict = {
-        'Parameter': ['b (mm)', 'h (mm)', 'L (mm)', 'fc (MPa)', ' fs (MPa)', 'Ast (mm2)', 'Asc (mm2)', 'Af (mm2)', 'Ef (GPa)'],
-        'Value': [b, h, L, fc, fs, Ast, Asc, Af, Ef]
-    }
-    summary_df = pd.DataFrame(input_dict)
-    #st.subheader("Input Summary")
-    #st.table(summary_df)
-    #st.table(summary_df.set_index('Parameter').T)
-    # ===== Prepare Summary Table =====
-
-# ===== Prepare Horizontal Summary Table =====
-
-# Build horizontal HTML table
-    table_html = f"""
-    <style>
-    .horizontal-table {{
-        font-size: 20px;
-        font-weight: bold;
-        color: #333;
-        border-collapse: collapse;
-        width: 100%;
-    }}
-    .horizontal-table th, .horizontal-table td {{
-        border: 1px solid #ccc;
-        padding: 8px 12px;
-        text-align: center;
-    }}
-    .horizontal-table th {{
-        background-color: #f2f2f2;
-    }}
-    </style>
-
-    <table class="horizontal-table">
-    <tr>
-        <th>b (mm)</th>
-        <th>h (mm)</th>
-        <th>L (mm)</th>
-        <th>fc (MPa)</th>
-        <th>fs (MPa)</th>
-        <th>Ast (mm²)</th>
-        <th>Asc (mm²)</th>
-        <th>Af (mm²)</th>
-        <th>Ef (GPa)</th>
-    </tr>
-    <tr>
-        <td>{b}</td>
-        <td>{h}</td>
-        <td>{L}</td>
-        <td>{fc}</td>
-        <td>{fs}</td>
-        <td>{Ast}</td>
-        <td>{Asc}</td>
-        <td>{Af}</td>
-        <td>{Ef}</td>
-    </tr>
-    </table>
+# ------------------------------------------------------------
+# Style
+# ------------------------------------------------------------
+st.markdown(
     """
-
-    st.markdown(table_html, unsafe_allow_html=True)
-
-
-
-# ===== Prepare Input for Prediction =====
-input_df = pd.DataFrame({
-    'b (mm)': [b],
-    'h (mm)': [h],
-    'L (mm)': [L],
-    'fc (MPa)': [fc],
-    ' fs (MPa)': [fs],
-    'Ast (mm2)': [Ast],
-    'Asc (mm2)': [Asc],
-    'Af (mm2)': [Af],
-    'Ef (GPa)': [Ef]
-}, dtype=float)
-
-input_scaled = scaler.transform(input_df)
-
-# ===== Prediction =====
-#st.markdown("<br>", unsafe_allow_html=True)  # Add spacing
-#if st.button("Predict Flexural Capacity", key="predict_btn", help="Click to predict M", 
-             #type="primary", use_container_width=True):
-    #prediction = model.predict(input_scaled)
-    #st.success(f"Predicted Flexural Capacity (M): **{prediction[0]:.2f} kNm**", icon="💡")
-
-
-    # ===== Styled Button and Prediction Result =====
-# ===== Styled Button and Prediction Result =====
-
-
-#Prediction logic with styled button
-#if st.button("Predict Flexural Capacity"):
-    #prediction = model.predict(input_scaled)
-    #st.markdown(f"""
-        #<div style='margin-top:20px; padding:15px; border:2px solid #2E8B57; border-radius:10px; background-color:#f0fdf4;'>
-            #<p style='font-size:35px; color:#2E8B57; font-weight:bold;'>🧮 Predict Flexural Capacity = {prediction[0]:.2f} kNm</p>
-        #</div>
-    #""", unsafe_allow_html=True)
-
-
-col_button, col_result = st.columns([1, 2])  # Adjust ratio as needed
-
-with col_button:
-    st.markdown("""
     <style>
-    div[data-testid="stButton"] > button {
-        background-color: #2E8B57;
-        color: white;
-        font-size: 35px !important;
-        font-weight: bold;
-        padding: 16px 40px;
-        border-radius: 6px;
-        border: none;
+    .block-container {padding-top: 1.5rem; max-width: 1400px;}
+    .app-title {
+        text-align: center; color: #7a1010; font-weight: 800;
+        font-size: 1.9rem; margin-bottom: 0.2rem;
     }
-    div[data-testid="stButton"] > button:hover {
-        background-color: #246b45;
-        color: white;
+    .app-sub {color: #444; font-size: 0.95rem; margin-bottom: 0.6rem;}
+    .dev {text-align: right; color: #1b6e3a; font-weight: 600;}
+    div.stButton > button {
+        background-color: #1e6b44; color: white; font-weight: 600;
+        border-radius: 8px; height: 3.2rem; width: 100%; border: none;
+    }
+    div.stButton > button:hover {background-color: #17553a; color: white;}
+    .result-box {
+        background-color: #e9f5ee; border: 1.5px solid #1e6b44;
+        border-radius: 8px; padding: 0.9rem 1.2rem;
+        font-size: 1.35rem; font-weight: 700; color: #14502f;
     }
     </style>
-     """, unsafe_allow_html=True)
+    """,
+    unsafe_allow_html=True
+)
 
 
-    predict = st.button("Predict Flexural Capacity")
-    
-
-with col_result:
-    if predict:
-        prediction = model.predict(input_scaled)
-
-        st.markdown(f"""
-            <div style='padding:15px; border:2px solid #2E8B57; border-radius:10px; background-color:#f0fdf4;'>
-                <p style='font-size:30px; color:#2E8B57; font-weight:bold; margin:0;'>🧮 Predicted Flexural Capacity = {prediction[0]:.2f} kNm</p>
-            </div>
-        """, unsafe_allow_html=True)
+# ------------------------------------------------------------
+# Load model and metadata
+# ------------------------------------------------------------
+@st.cache_resource
+def load_model():
+    return joblib.load(MODEL_FILE)
 
 
+@st.cache_data
+def load_meta():
+    with open(META_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 
-# ===== Author =====
-#st.markdown("---")
-#st.caption("© Developed by Dr. Ahmed Mandor")
-#st.markdown("<p style='font-size: 14px;'><strong>© Developed by Dr. Ahmed Mandor</strong></p>", unsafe_allow_html=True)
+if not (os.path.exists(MODEL_FILE) and os.path.exists(META_FILE)):
+    st.error(
+        "frcm_model.pkl and model_meta.json were not found. "
+        "Run export_for_gui.py at the end of the training script and "
+        "upload both files to the repository."
+    )
+    st.stop()
 
+model = load_model()
+meta = load_meta()
+
+features = meta["features"]
+ranges = meta["ranges"]
+target_name = meta.get("target", "Capacity")
+model_name = meta.get("model_name", "ML")
+metrics = meta.get("metrics", {})
+
+
+# ------------------------------------------------------------
+# Slider helpers
+# ------------------------------------------------------------
+def nice_step(low, high, is_int):
+    span = max(high - low, 1e-9)
+    raw = span / 200.0
+    magnitude = 10 ** np.floor(np.log10(raw))
+    step = 10 * magnitude
+    for factor in (1, 2, 5, 10):
+        if raw <= factor * magnitude:
+            step = factor * magnitude
+            break
+    if is_int:
+        step = max(1.0, round(step))
+    return float(step)
+
+
+def slider_settings(info):
+    low, high = info["min"], info["max"]
+    is_int = info["is_int"]
+
+    if high <= low:
+        high = low + max(abs(low) * 0.1, 1.0)
+
+    step = nice_step(low, high, is_int)
+    low = np.floor(low / step) * step
+    high = np.ceil(high / step) * step
+    default = float(np.clip(info["median"], low, high))
+    default = round(default / step) * step
+
+    if is_int:
+        return int(low), int(high), int(default), int(step)
+    return float(low), float(high), float(default), float(step)
+
+
+def stretch(func, *args, **kwargs):
+    """Full-width widgets that work on old and new Streamlit versions."""
+    try:
+        return func(*args, width="stretch", **kwargs)
+    except TypeError:
+        return func(*args, use_container_width=True, **kwargs)
+
+
+# ------------------------------------------------------------
+# Header
+# ------------------------------------------------------------
+st.markdown(
+    '<div class="app-title">Flexural Capacity Prediction for '
+    'FRCM-Strengthened Members »</div>',
+    unsafe_allow_html=True
+)
+
+head_left, head_right = st.columns([4, 1])
+with head_left:
+    st.markdown(
+        f'<div class="app-sub">This application predicts the '
+        f'<b>flexural capacity</b> of reinforced concrete members '
+        f'strengthened with FRCM composites using a trained '
+        f'<b>{model_name}</b> machine-learning model.</div>',
+        unsafe_allow_html=True
+    )
+with head_right:
+    st.markdown(
+        '<div class="dev">👤 Developed by Dr. Ahmed Mandor</div>',
+        unsafe_allow_html=True
+    )
+
+# ------------------------------------------------------------
+# Sliders (left) and workflow image (right)
+# ------------------------------------------------------------
+left, right = st.columns([1.5, 1], gap="large")
+
+values = {}
+outside = []
+
+with left:
+    st.markdown("##### 🔧 Input Beam/Material Properties")
+
+    # Two input columns when there are many inputs
+    n_cols = 2 if len(features) > 12 else 1
+    input_cols = st.columns(n_cols)
+
+    for i, col in enumerate(features):
+        label = LABEL_OVERRIDES.get(col, col)
+
+        with input_cols[i % n_cols]:
+
+            if col in CATEGORY_LABELS:
+                options = list(CATEGORY_LABELS[col].keys())
+                default_code = int(round(ranges[col]["median"]))
+                index = options.index(default_code) if default_code in options else 0
+
+                values[col] = st.selectbox(
+                    label,
+                    options=options,
+                    index=index,
+                    format_func=lambda code, c=col: f"{code} - {CATEGORY_LABELS[c][code]}",
+                    key=f"input_{col}"
+                )
+
+            else:
+                low, high, default, step = slider_settings(ranges[col])
+
+                values[col] = st.slider(
+                    label,
+                    min_value=low,
+                    max_value=high,
+                    value=default,
+                    step=step,
+                    key=f"input_{col}"
+                )
+
+                if (values[col] < ranges[col]["min"]
+                        or values[col] > ranges[col]["max"]):
+                    outside.append(col)
+
+with right:
+    if os.path.exists(IMAGE_FILE):
+        stretch(st.image, IMAGE_FILE)
+    else:
+        st.info("Add Image1.png to the repository to show the workflow image here.")
+
+# ------------------------------------------------------------
+# Input summary
+# ------------------------------------------------------------
+st.markdown("### 📋 Input Summary")
+
+input_df = pd.DataFrame(
+    [[values[c] for c in features]],
+    columns=[LABEL_OVERRIDES.get(c, c) for c in features]
+)
+
+stretch(st.dataframe, input_df, hide_index=True)
+
+if outside:
+    st.warning(
+        "Some inputs are outside the range of the training database "
+        "(" + ", ".join(outside) + "). Predictions may be unreliable."
+    )
+
+# ------------------------------------------------------------
+# Prediction
+# ------------------------------------------------------------
+btn_col, res_col = st.columns([1, 2.2])
+
+with btn_col:
+    predict_clicked = st.button("Predict Flexural Capacity")
+
+if predict_clicked:
+    model_input = pd.DataFrame(
+        [[values[c] for c in features]],
+        columns=features
+    )
+    prediction = float(np.ravel(model.predict(model_input))[0])
+    st.session_state["prediction"] = prediction
+
+with res_col:
+    if "prediction" in st.session_state:
+        st.markdown(
+            f'<div class="result-box">📊 Predicted Flexural Capacity = '
+            f'{st.session_state["prediction"]:.2f} kNm</div>',
+            unsafe_allow_html=True
+        )
+
+# ------------------------------------------------------------
+# Model performance
+# ------------------------------------------------------------
+with st.expander("Model performance and validation"):
+
+    def show(label, key, digits=3):
+        if metrics.get(key) is not None:
+            st.write(f"**{label}:** {metrics[key]:.{digits}f}")
+
+    c1, c2, c3 = st.columns(3)
+
+    with c1:
+        st.markdown("**Repeated 5-fold CV (×10)**")
+        show("Mean R²", "Repeated_CV_R2")
+        show("SD of R²", "Repeated_CV_SD")
+
+    with c2:
+        st.markdown("**Independent 20 % test set**")
+        show("R²", "Test_R2")
+        show("RMSE (kN.m)", "Test_RMSE")
+        show("MAE (kN.m)", "Test_MAE")
+        show("A20 index", "Test_A20")
+
+    with c3:
+        st.markdown("**Leave-one-study-out (LOSO)**")
+        show("R²", "Overall_LOSO_R2")
+        show("RMSE (kN.m)", "Overall_LOSO_RMSE")
+        show("MAE (kN.m)", "Overall_LOSO_MAE")
+        show("A20 index", "Overall_LOSO_A20")
+
+    st.caption(
+        f"Model: {model_name} | Database: {meta.get('n_samples', '?')} "
+        f"specimens | Target: {target_name}"
+    )

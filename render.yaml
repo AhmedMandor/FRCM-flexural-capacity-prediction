@@ -1,18 +1,8 @@
 services:
   - type: web
-    name: frcm-flexural-capacity-prediction
-    env: python
+    name: frcm-flexural-capacity
+    runtime: python
     plan: free
-    buildCommand: |
-      apt-get update && apt-get install -y build-essential python3-dev
-      pip install --upgrade pip setuptools wheel
-      pip install --only-binary=:all: numpy pandas scikit-learn xgboost joblib streamlit
-      pip install Cython==3.1.3
-      pip install -r requirements.txt
-    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0
-    pythonVersion: 3.10
-
-
-
-
-
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run GuiF.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    autoDeploy: true

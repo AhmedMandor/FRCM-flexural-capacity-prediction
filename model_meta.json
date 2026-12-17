@@ -1,0 +1,177 @@
+{
+  "model_name": "CatBoost",
+  "target": "Mu-frcm (kN.m)",
+  "n_samples": 273,
+  "features": [
+    "b (mm)",
+    "h (mm)",
+    "L (mm)",
+    "MT",
+    "MC",
+    "fc (MPa)",
+    "ft (MPa)",
+    "Ast (mm2)",
+    "Asc  (mm2)",
+    "d (mm)",
+    "fs (Mpa)",
+    "FT",
+    "SC",
+    "Anch",
+    "nf",
+    "bf (mm)",
+    "tf (mm)",
+    "Lb (mm)",
+    "Ef (GPa)",
+    "fft (MPa)",
+    "fmc (Mpa)",
+    "fmt (Mpa)"
+  ],
+  "ranges": {
+    "b (mm)": {
+      "min": 100.0,
+      "max": 1800.0,
+      "median": 150.0,
+      "is_int": true
+    },
+    "h (mm)": {
+      "min": 50.0,
+      "max": 305.0,
+      "median": 210.0,
+      "is_int": true
+    },
+    "L (mm)": {
+      "min": 155.0,
+      "max": 1200.0,
+      "median": 750.0,
+      "is_int": false
+    },
+    "MT": {
+      "min": 1.0,
+      "max": 2.0,
+      "median": 1.0,
+      "is_int": true
+    },
+    "MC": {
+      "min": 1.0,
+      "max": 2.0,
+      "median": 1.0,
+      "is_int": true
+    },
+    "fc (MPa)": {
+      "min": 19.9,
+      "max": 67.5,
+      "median": 41.0,
+      "is_int": false
+    },
+    "ft (MPa)": {
+      "min": 1.98,
+      "max": 9.63,
+      "median": 3.9,
+      "is_int": false
+    },
+    "Ast (mm2)": {
+      "min": 50.0,
+      "max": 1005.3096491487338,
+      "median": 235.61944901923448,
+      "is_int": false
+    },
+    "Asc  (mm2)": {
+      "min": 25.132741228718345,
+      "max": 603.1857894892403,
+      "median": 138.928,
+      "is_int": false
+    },
+    "d (mm)": {
+      "min": 38.0,
+      "max": 278.0,
+      "median": 185.0,
+      "is_int": false
+    },
+    "fs (Mpa)": {
+      "min": 276.0,
+      "max": 700.0,
+      "median": 484.0,
+      "is_int": false
+    },
+    "FT": {
+      "min": 1.0,
+      "max": 9.0,
+      "median": 2.0,
+      "is_int": true
+    },
+    "SC": {
+      "min": 1.0,
+      "max": 3.0,
+      "median": 1.0,
+      "is_int": true
+    },
+    "Anch": {
+      "min": 1.0,
+      "max": 2.0,
+      "median": 2.0,
+      "is_int": true
+    },
+    "nf": {
+      "min": 1.0,
+      "max": 10.0,
+      "median": 2.0,
+      "is_int": true
+    },
+    "bf (mm)": {
+      "min": 50.0,
+      "max": 1000.0,
+      "median": 150.0,
+      "is_int": true
+    },
+    "tf (mm)": {
+      "min": 0.0371,
+      "max": 5.0,
+      "median": 0.15,
+      "is_int": false
+    },
+    "Lb (mm)": {
+      "min": 490.0,
+      "max": 3400.0,
+      "median": 1600.0,
+      "is_int": true
+    },
+    "Ef (GPa)": {
+      "min": 11.84,
+      "max": 500.0,
+      "median": 231.0,
+      "is_int": false
+    },
+    "fft (MPa)": {
+      "min": 274.85,
+      "max": 6240.0,
+      "median": 4000.0,
+      "is_int": false
+    },
+    "fmc (Mpa)": {
+      "min": 15.2,
+      "max": 80.0,
+      "median": 39.2,
+      "is_int": false
+    },
+    "fmt (Mpa)": {
+      "min": 2.55,
+      "max": 13.3,
+      "median": 4.347413023856832,
+      "is_int": false
+    }
+  },
+  "metrics": {
+    "Repeated_CV_R2": 0.96,
+    "Repeated_CV_SD": 0.0128,
+    "Train_R2": 0.9902,
+    "Test_R2": 0.9666,
+    "Test_RMSE": 5.3656,
+    "Test_MAE": 3.1253,
+    "Test_MAPE": 10.855,
+    "Test_A20": 0.9091,
+    "Overall_LOSO_R2": 0.8006,
+    "Overall_LOSO_RMSE": 12.5026,
+    "Overall_LOSO_MAE": 8.1001,
+    "Overall_LOSO_A20": 0.5531
+  }
+}
