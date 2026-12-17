@@ -55,7 +55,7 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .block-container {padding-top: 1.5rem; max-width: 1400px;}
+    .block-container {padding-top: 4.5rem; max-width: 1700px;}
     .app-title {
         text-align: center; color: #7a1010; font-weight: 800;
         font-size: 1.9rem; margin-bottom: 0.2rem;
@@ -162,7 +162,7 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-head_left, head_right = st.columns([4, 1])
+head_left, head_right = st.columns([3, 1.4])
 with head_left:
     st.markdown(
         f'<div class="app-sub">This application predicts the '
@@ -180,7 +180,7 @@ with head_right:
 # ------------------------------------------------------------
 # Sliders (left) and workflow image (right)
 # ------------------------------------------------------------
-left, right = st.columns([1.5, 1], gap="large")
+left, right = st.columns([1.1, 1], gap="large")
 
 values = {}
 outside = []
