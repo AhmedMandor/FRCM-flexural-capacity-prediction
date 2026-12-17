@@ -20,7 +20,32 @@ import streamlit as st
 # Key = column name in your Excel file, value = label to display.
 # Example: {"b": "Member width (b) [mm]"}
 # ------------------------------------------------------------
-LABEL_OVERRIDES = {}
+#LABEL_OVERRIDES = {}
+
+LABEL_OVERRIDES = {
+    "b (mm)": "Member width (b) [mm]",
+    "h (mm)": "Member height (h) [mm]",
+    "L (mm)": "Bending length (L) [mm]",
+    "MT": "Member type (MT)",
+    "MC": "Member configuration (MC)",
+    "fc (MPa)": "Concrete compressive strength (fc) [MPa]",
+    "ft (MPa)": "Concrete tensile strength (ft) [MPa]",
+    "Ast (mm2)": "Steel reinforcement area (Ast) [mm²]",
+    "Asc  (mm2)": "Compressive steel reinforcement area (Asc) [mm²]",
+    "d (mm)": "Effective depth (d) [mm]",
+    "fs (Mpa)": "Steel yield strength (fs) [MPa]",
+    "FT": "Fiber type (FT)",
+    "SC": "Strengthening configuration (SC)",
+    "Anch": "Anchorage (Anch)",
+    "nf": "Number of FRCM layers (nf)",
+    "bf (mm)": "FRCM width (bf) [mm]",
+    "tf (mm)": "FRCM thickness per layer (tf) [mm]",
+    "Lb (mm)": "FRCM bonded length (Lb) [mm]",
+    "Ef (GPa)": "Elastic modulus of fibers (Ef) [GPa]",
+    "fft (MPa)": "Tensile strength of fibers (fft) [MPa]",
+    "fmc (Mpa)": "Compressive strength of mortar (fmc) [MPa]",
+    "fmt (Mpa)": "Tensile strength of mortar (fmt) [MPa]",
+}
 
 # ------------------------------------------------------------
 # Coded (categorical) inputs: show a drop-down with names instead
