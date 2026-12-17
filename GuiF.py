@@ -72,6 +72,23 @@ st.markdown(
         border-radius: 8px; padding: 0.9rem 1.2rem;
         font-size: 1.35rem; font-weight: 700; color: #14502f;
     }
+        /* Section headings */
+    h5 {font-size: 1.5rem !important; font-weight: 700 !important;}
+
+    /* Input labels (sliders and drop-downs) */
+    div[data-testid="stSlider"] label p,
+    div[data-testid="stSelectbox"] label p {
+        font-size: 1.15rem !important;
+        font-weight: 600 !important;
+    }
+
+    /* Slider value above the handle and the min/max numbers */
+    div[data-testid="stSliderThumbValue"],
+    div[data-testid="stSliderThumbValue"] p,
+    div[data-testid="stTickBarMin"],
+    div[data-testid="stTickBarMax"] {
+        font-size: 1.05rem !important;
+    }
     </style>
     """,
     unsafe_allow_html=True
