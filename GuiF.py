@@ -180,7 +180,7 @@ with head_right:
 # ------------------------------------------------------------
 # Sliders (left) and workflow image (right)
 # ------------------------------------------------------------
-left, right = st.columns([1.1, 1], gap="large")
+left, right = st.columns([1, 2.3], gap="large")
 
 values = {}
 outside = []
@@ -189,7 +189,8 @@ with left:
     st.markdown("##### 🔧 Input Beam/Material Properties")
 
     # Two input columns when there are many inputs
-    n_cols = 2 if len(features) > 12 else 1
+    # n_cols = 2 if len(features) > 12 else 1
+    n_cols = 1
     input_cols = st.columns(n_cols)
 
     for i, col in enumerate(features):
