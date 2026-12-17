@@ -36,7 +36,12 @@ CATEGORY_LABELS = {}
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_FILE = os.path.join(BASE_DIR, "frcm_model.pkl")
 META_FILE = os.path.join(BASE_DIR, "model_meta.json")
-IMAGE_FILE = os.path.join(BASE_DIR, "Image1.png")
+IMAGE_FILE = next(
+    (os.path.join(BASE_DIR, name)
+     for name in ("Image1.webp", "Image1.png", "Image1.jpg")
+     if os.path.exists(os.path.join(BASE_DIR, name))),
+    os.path.join(BASE_DIR, "Image1.png"),
+)
 
 st.set_page_config(
     page_title="FRCM Flexural Capacity Prediction",
