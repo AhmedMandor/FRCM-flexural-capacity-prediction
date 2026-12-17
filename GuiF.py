@@ -180,7 +180,7 @@ with head_right:
 # ------------------------------------------------------------
 # Sliders (left) and workflow image (right)
 # ------------------------------------------------------------
-left, right = st.columns([1, 2.3], gap="large")
+left, right = st.columns([1, 1], gap="large")
 
 values = {}
 outside = []
